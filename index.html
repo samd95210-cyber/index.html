@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Coming Soon</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg: var(--tg-theme-bg-color, #0f172a);
+      --card: var(--tg-theme-secondary-bg-color, #1e293b);
+      --text: var(--tg-theme-text-color, #f1f5f9);
+      --hint: var(--tg-theme-hint-color, #94a3b8);
+      --accent: var(--tg-theme-button-color, #3b82f6);
+      --accent-text: var(--tg-theme-button-text-color, #ffffff);
+      --success: #22c55e;
+      --warn: #f59e0b;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .icon-wrap {
+      width: 110px;
+      height: 110px;
+      margin: 0 auto 24px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+      box-shadow: 0 12px 40px rgba(59, 130, 246, 0.35);
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.06); }
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: var(--hint);
+      font-size: 15px;
+      line-height: 1.5;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .card-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--hint);
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .unit {
+      background: rgba(59, 130, 246, 0.12);
+      border-radius: 14px;
+      padding: 14px 4px;
+      border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+
+    .unit .num {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .unit .lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--hint);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .target-time {
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--hint);
+    }
+
+    .target-time strong { color: var(--text); }
+
+    .status {
+      margin-top: 22px;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .status.waiting {
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--warn);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .status.ready {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: blink 1.2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0.25; }
+    }
+
+    .footer {
+      margin-top: 20px;
+      font-size: 11px;
+      color: var(--hint);
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon-wrap">🎁</div>
+    <h1 id="title">Coming Soon</h1>
+    <p class="subtitle" id="subtitle">
+      Something awesome is on the way.<br />
+      Stay tuned — launching at 7:00 PM IST!
+    </p>
+
+    <div class="card">
+      <div class="card-label" id="cardLabel">⏳ Launches In</div>
+
+      <div class="countdown" id="countdown">
+        <div class="unit"><div class="num" id="days">00</div><div class="lbl">Days</div></div>
+        <div class="unit"><div class="num" id="hours">00</div><div class="lbl">Hours</div></div>
+        <div class="unit"><div class="num" id="mins">00</div><div class="lbl">Mins</div></div>
+        <div class="unit"><div class="num" id="secs">00</div><div class="lbl">Secs</div></div>
+      </div>
+
+      <div class="target-time" id="targetTime"></div>
+
+      <div class="status waiting" id="status">
+        <span class="dot"></span>
+        <span id="statusText">Preparing something awesome...</span>
+      </div>
+    </div>
+
+    <div class="footer">Host Manager Bot v3 · Mini App</div>
+  </div>
+
+  <script>
+    // =========================================================
+    // CONFIG — India time (Asia/Kolkata) 7:00 PM IST launch
+    // =========================================================
+    const LAUNCH_HOUR_IST = 19;   // 7 PM
+    const LAUNCH_MIN_IST  = 0;
+
+    function getLaunchTimeIST(hour, minute) {
+      const now = new Date();
+      const IST_OFFSET = 5.5 * 60 * 60 * 1000; // UTC + 5:30
+
+      // Abhi ka IST wall-clock (UTC fields mein)
+      const istMs = now.getTime() + IST_OFFSET;
+      const ist = new Date(istMs);
+
+      // Aaj ka target IST wall-clock
+      const targetIST = new Date(Date.UTC(
+        ist.getUTCFullYear(),
+        ist.getUTCMonth(),
+        ist.getUTCDate(),
+        hour, minute, 0, 0
+      ));
+
+      // Agar target already nikal gaya → kal
+      if (targetIST.getTime() <= istMs) {
+        targetIST.setUTCDate(targetIST.getUTCDate() + 1);
+      }
+
+      // IST wall-clock → real UTC timestamp
+      return new Date(targetIST.getTime() - IST_OFFSET);
+    }
+
+    const LAUNCH_TIME = getLaunchTimeIST(LAUNCH_HOUR_IST, LAUNCH_MIN_IST);
+
+    // Telegram WebApp init
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.colorScheme === 'light') {
+        document.documentElement.style.setProperty('--bg', '#f8fafc');
+        document.documentElement.style.setProperty('--card', '#ffffff');
+        document.documentElement.style.setProperty('--text', '#0f172a');
+        document.documentElement.style.setProperty('--hint', '#64748b');
+      }
+    }
+
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      days: $('days'), hours: $('hours'), mins: $('mins'), secs: $('secs'),
+      status: $('status'), statusText: $('statusText'),
+      title: $('title'), subtitle: $('subtitle'),
+      cardLabel: $('cardLabel'), targetTime: $('targetTime'),
+      countdown: $('countdown'),
+    };
+
+    // Target time text — IST (Mumbai) mein dikhao
+    els.targetTime.innerHTML =
+      `🕖 Launch at <strong>${LAUNCH_TIME.toLocaleString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        weekday: 'short', day: 'numeric', month: 'short',
+        hour: '2-digit', minute: '2-digit'
+      })} IST</strong>`;
+
+    const pad = (n) => String(n).padStart(2, '0');
+
+    function updateCountdown() {
+      const diff = LAUNCH_TIME.getTime() - Date.now();
+
+      if (diff <= 0) {
+        showReady();
+        return;
+      }
+
+      const totalSecs = Math.floor(diff / 1000);
+      const d = Math.floor(totalSecs / 86400);
+      const h = Math.floor((totalSecs % 86400) / 3600);
+      const m = Math.floor((totalSecs % 3600) / 60);
+      const s = totalSecs % 60;
+
+      els.days.textContent = pad(d);
+      els.hours.textContent = pad(h);
+      els.mins.textContent = pad(m);
+      els.secs.textContent = pad(s);
+    }
+
+    function showReady() {
+      els.days.textContent = '00';
+      els.hours.textContent = '00';
+      els.mins.textContent = '00';
+      els.secs.textContent = '00';
+
+      els.title.textContent = 'We Are Live!';
+      els.subtitle.innerHTML = 'The wait is over.<br />Open it from the bot menu now!';
+      els.cardLabel.textContent = '✅ Launched';
+      els.status.className = 'status ready';
+      els.statusText.textContent = 'Live now — check the bot menu!';
+      els.countdown.style.opacity = '0.4';
+    }
+
+    updateCountdown();
+    const timer = setInterval(updateCountdown, 1000);
+    window.addEventListener('beforeunload', () => clearInterval(timer));
+  </script>
+</body>
+</html>
